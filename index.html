@@ -112,6 +112,17 @@
             transform: scale(.97);
         }
 
+        /* Hover: a paper lifts slightly under the pointer. */
+        @media (hover: hover) {
+            .publications ol.bibliography li:not(.pub-year) {
+                transition: transform .2s ease-out;
+            }
+
+            .publications ol.bibliography li:not(.pub-year):hover {
+                transform: translateY(-4px);
+            }
+        }
+
         /* Material: the section bar floats as a translucent layer and content
            scrolls beneath it, rather than scrolling the bar off the screen. */
         nav.main-tabs {
@@ -151,6 +162,10 @@
         @media (prefers-reduced-motion: reduce) {
             .tab-panel {
                 animation: none;
+            }
+
+            .publications ol.bibliography li:not(.pub-year):hover {
+                transform: none;
             }
 
             nav.main-tabs .main-tab:active,
@@ -212,7 +227,7 @@
                 <div class="clearfix">
                     <div class="bio-text">
 <p>
-  I am a Postdoctoral Researcher at the <a target="_blank" rel="noopener" href="https://www.uva.nl/en">University of Amsterdam</a>, working with <a target="_blank" rel="noopener" href="https://www.egavves.com/">Prof. Efstratios Gavves</a> on Physical AI. I am currently completing my PhD at the <a target="_blank" rel="noopener" href="https://informatics.ed.ac.uk/">School of Informatics, University of Edinburgh</a>, where my thesis focuses on the robustness and generalization of robot policies built on foundation models. My PhD was funded by the <a target="_blank" rel="noopener" href="https://www.edinburgh-robotics.org/">Edinburgh Centre for Robotics</a>, and I was privileged to be advised by <a target="_blank" rel="noopener" href="https://christopherlu.github.io/">Assoc. Prof. Chris Xiaoxuan Lu</a> (UCL) and <a target="_blank" rel="noopener" href="https://homepages.inf.ed.ac.uk/omacaod/">Assoc. Prof. Oisin Mac Aodha</a> (University of Edinburgh). Along the way, I was fortunate to collaborate with Alexandros Kouris from the <a target="_blank" rel="noopener" href="https://research.samsung.com/aicenter_cambridge">Samsung AI Center Cambridge</a>, where I also interned in late 2025, working on compositional generalization in Vision-Language-Action models.
+  I am a Postdoctoral Researcher at the <a target="_blank" rel="noopener" href="https://www.uva.nl/en">University of Amsterdam</a>, working with <a target="_blank" rel="noopener" href="https://www.egavves.com/">Prof. Efstratios Gavves</a> on Robot Learning. I am currently completing my PhD at the <a target="_blank" rel="noopener" href="https://informatics.ed.ac.uk/">School of Informatics, University of Edinburgh</a>, where my thesis focuses on the robustness and generalization of robot policies built on foundation models. My PhD was funded by the <a target="_blank" rel="noopener" href="https://www.edinburgh-robotics.org/">Edinburgh Centre for Robotics</a>, and I was privileged to be advised by <a target="_blank" rel="noopener" href="https://christopherlu.github.io/">Assoc. Prof. Chris Xiaoxuan Lu</a> (UCL) and <a target="_blank" rel="noopener" href="https://homepages.inf.ed.ac.uk/omacaod/">Assoc. Prof. Oisin Mac Aodha</a> (University of Edinburgh). I also interned at the <a target="_blank" rel="noopener" href="https://research.samsung.com/aicenter_cambridge">Samsung AI Center Cambridge</a> in late 2025, working on compositional generalization in Vision-Language-Action models.
 </p>
 
 <p>
@@ -227,13 +242,24 @@
                     <a href="mailto:n.tsagkas@uva.nl"><i class="fas fa-envelope" aria-hidden="true"></i>Email</a>
                     <a href="https://scholar.google.com/citations?user=cZgkD_oAAAAJ" rel="external nofollow noopener"
                         target="_blank"><i class="ai ai-google-scholar-square" aria-hidden="true"></i>Google Scholar</a>
-                    <a href="https://github.com/tsagkas" rel="external nofollow noopener" target="_blank"><i
-                            class="fab fa-github" aria-hidden="true"></i>GitHub</a>
                     <a href="https://www.linkedin.com/in/nikolas-tsagkas/" rel="external nofollow noopener"
                         target="_blank"><i class="fab fa-linkedin-in" aria-hidden="true"></i>LinkedIn</a>
                     <a href="https://twitter.com/NikolasTsagkas" rel="external nofollow noopener" target="_blank"><i
                             class="fa-brands fa-x-twitter" aria-hidden="true"></i></a>
                 </nav>
+                <section class="highlights" aria-label="Highlights">
+                    <h2 class="highlights__title">Highlights</h2>
+                    <a class="highlight" href="https://dalr2027.github.io/" target="_blank"
+                        rel="external nofollow noopener">
+                        <span class="highlight__label">Workshop &middot; Dec 2026</span>
+                        <span class="highlight__text">DALR workshop accepted at CVPR 2027</span>
+                    </a>
+                    <a class="highlight" href="https://lnkd.in/p/evZHwHi8" target="_blank"
+                        rel="external nofollow noopener">
+                        <span class="highlight__label">Award &middot; Nov 2026</span>
+                        <span class="highlight__text">Outstanding Reviewer at CoRL 2026</span>
+                    </a>
+                </section>
                 <nav class="main-tabs" aria-label="Sections">
                     <button class="main-tab" type="button" aria-selected="true" data-panel="publications">Publications</button>
                     <button class="main-tab" type="button" aria-selected="false" data-panel="workshops">Workshops</button>
@@ -633,33 +659,7 @@
                                     <div class="periodical"> </div>
                                     <div class="links"> <a href="https://dalr2027.github.io/"
                                             class="btn btn-sm z-depth-0" role="button" rel="external nofollow noopener"
-                                            target="_blank">Website</a> <span
-                                            class="wacky-badge wacky-badge--status">Under Review</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </li>
-
-                        <li>
-                            <div class="row">
-                                <div class="col-sm-2 preview">
-                                    <figure>
-                                        <img src="assets/img/logos/iclr.svg" class="preview" width="100%"
-                                            height="auto" alt="ICLR 2027" loading="lazy">
-                                    </figure>
-                                </div>
-                                <div id="tsagkas2027rwm" class="col">
-                                    <div class="title"> <b>Twins or Dreams?</b> World Models for Robot Learning</div>
-                                    <div class="author"> <b>Nikolaos</b> <b>Tsagkas</b>, Iman Nematollahi, Christian
-                                        Gumbsch, Alberta Longhini, Sathya Bhethanabhotla, Bahey Tharwat, Abhinav
-                                        Valada, and Efstratios Gavves</div>
-                                    <div class="periodical"> <em>Workshop at the International Conference on Learning
-                                            Representations (ICLR), San Francisco, USA</em> , 2027 </div>
-                                    <div class="periodical"> </div>
-                                    <div class="links"> <a href="https://twins-or-dreams.github.io/"
-                                            class="btn btn-sm z-depth-0" role="button" rel="external nofollow noopener"
-                                            target="_blank">Website</a> <span
-                                            class="wacky-badge wacky-badge--status">Under Review</span>
+                                            target="_blank">Website</a>
                                     </div>
                                 </div>
                             </div>
@@ -671,6 +671,13 @@
                 <div class="tab-panel" id="panel-news" hidden>
                     <div class="news-entries">
                         <div class="news-year">2026</div>
+                        <div class="news-entry">
+                            <span class="news-entry__date">Dec 2026</span>
+                            <span class="news-entry__text">🎉 Our workshop proposal, <a
+                                    href="https://dalr2027.github.io/" target="_blank"
+                                    rel="external nofollow noopener">Dream, Act, Learn, Repeat: Closing the Loop Between World Models and Agents for Physical AI</a>,
+                                has been accepted at CVPR, 2027. See you in Seattle, USA! 🇺🇸👋</span>
+                        </div>
                         <div class="news-entry">
                             <span class="news-entry__date">Nov 2026</span>
                             <span class="news-entry__text">🏅 Honored to be recognized as an <a
@@ -1033,6 +1040,59 @@
 
                     .profile-links a:hover i {
                         color: var(--global-theme-color);
+                    }
+
+                    .highlights {
+                        display: grid;
+                        grid-template-columns: repeat(3, 1fr);
+                        gap: .5rem;
+                        margin-top: 1.25rem;
+                    }
+
+                    .highlights__title {
+                        grid-column: 1 / -1;
+                        margin: 0;
+                        font-size: .7rem;
+                        font-weight: 600;
+                        letter-spacing: .08em;
+                        text-transform: uppercase;
+                        color: var(--global-text-color-light);
+                    }
+
+                    .highlight {
+                        display: flex;
+                        flex-direction: column;
+                        gap: .15rem;
+                        padding: .5rem .75rem;
+                        border: 1px solid var(--global-divider-color);
+                        border-radius: .2rem;
+                        color: var(--global-text-color);
+                        text-decoration: none;
+                        border-left: 2px solid var(--global-theme-color);
+                        transition: color .15s ease, border-color .15s ease;
+                    }
+
+                    .highlight:hover {
+                        color: var(--global-theme-color);
+                        border-color: var(--global-theme-color);
+                        text-decoration: none;
+                    }
+
+                    .highlight__label {
+                        font-size: .72rem;
+                        letter-spacing: .02em;
+                        color: var(--global-text-color-light);
+                    }
+
+                    .highlight__text {
+                        font-size: .85rem;
+                        line-height: 1.35;
+                    }
+
+                    @media (max-width: 640px) {
+                        .highlights {
+                            grid-template-columns: 1fr;
+                        }
                     }
 
                     .main-tabs {
