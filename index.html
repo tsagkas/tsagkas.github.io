@@ -58,6 +58,80 @@
             margin-bottom: 1.5rem;
         }
 
+        /* a small cat living on the header rule */
+        .post-header {
+            position: relative;
+        }
+
+        .shelf-cat {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            width: 230px;
+            height: 70px;
+            pointer-events: none;
+        }
+
+        .shelf-cat__actor {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .shelf-cat__sprite {
+            position: absolute;
+            bottom: 0;
+            image-rendering: pixelated;
+            max-width: none;
+        }
+
+        /* asleep: the frozen pose rises and settles, with a few drifting z's */
+        .shelf-cat__actor[data-state="sleep"] .shelf-cat__sprite {
+            animation: cat-breathe 3.8s ease-in-out infinite;
+        }
+
+        @keyframes cat-breathe {
+            0%, 100% { transform: var(--flip, none) scaleY(1); }
+            50% { transform: var(--flip, none) scaleY(1.045); }
+        }
+
+        .shelf-cat__z {
+            position: absolute;
+            bottom: 38px;
+            left: 14px;
+            font: 700 10px/1 'Asap', sans-serif;
+            color: var(--global-text-color-light);
+            opacity: 0;
+        }
+
+        .shelf-cat__actor[data-state="sleep"] .shelf-cat__z {
+            animation: cat-z 4.8s ease-out infinite;
+        }
+
+        .shelf-cat__z:nth-of-type(2) { animation-delay: 1.6s !important; left: 20px; }
+        .shelf-cat__z:nth-of-type(3) { animation-delay: 3.2s !important; left: 26px; }
+
+        @keyframes cat-z {
+            0% { opacity: 0; transform: translate(0, 0); }
+            20% { opacity: .75; }
+            100% { opacity: 0; transform: translate(6px, -16px); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .shelf-cat__actor .shelf-cat__sprite,
+            .shelf-cat__actor .shelf-cat__z {
+                animation: none !important;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .shelf-cat {
+                display: none;
+            }
+        }
+
         .post-header .desc {
             color: var(--global-text-color-light);
             font-size: 1.05rem;
@@ -216,6 +290,12 @@
                 <h1 class="post-title"> <span class="hover-name">Nikolaos Tsagkas</span> </h1>
                 <p class="desc">Postdoctoral Researcher at the University of Amsterdam </p>
                     <!-- <br>PhD Candidate at the University of Edinburgh</p> -->
+                <div class="shelf-cat" id="shelf-cat" aria-hidden="true">
+                    <div class="shelf-cat__actor" data-state="sleep">
+                        <img class="shelf-cat__sprite" alt="" src="assets/img/cat/black_sleep.png" width="81" height="57">
+                        <span class="shelf-cat__z">z</span><span class="shelf-cat__z">z</span><span class="shelf-cat__z">z</span>
+                    </div>
+                </div>
             </header>
             <article>
                 <div class="profile float-right">
@@ -1375,6 +1455,87 @@
                     }
                 </style>
                 <script>
+                    /* the cat: sleeps, sits and looks around, now and then wanders along the rule */
+                    (function () {
+                        var root = document.getElementById('shelf-cat');
+                        if (!root) { return; }
+                        var actor = root.querySelector('.shelf-cat__actor');
+                        var img = actor.querySelector('.shelf-cat__sprite');
+                        var SCALE = 0.6;
+                        var SPRITES = {
+                            sit:   { src: 'assets/img/cat/black_idle.gif',  w: 135, h: 95, cx: 47 },
+                            walk:  { src: 'assets/img/cat/black_walk.gif',  w: 115, h: 65, cx: 57 },
+                            swipe: { src: 'assets/img/cat/black_swipe.gif', w: 135, h: 95, cx: 67 },
+                            sleep: { src: 'assets/img/cat/black_sleep.png', w: 135, h: 95, cx: 47 }
+                        };
+                        var MIN_X = 34, MAX_X = 196, SPEED = 26;
+                        var x = MAX_X, dir = -1, state = '', until = 0, turnAt = 0, target = x;
+
+                        function rand(a, b) { return a + Math.random() * (b - a); }
+
+                        function face(d) {
+                            dir = d;
+                            var flip = dir < 0 ? 'scaleX(-1)' : 'none';
+                            img.style.setProperty('--flip', flip);
+                            img.style.transform = flip === 'none' ? '' : flip;
+                        }
+
+                        function set(next, now) {
+                            var s = SPRITES[next];
+                            state = next;
+                            actor.setAttribute('data-state', next);
+                            img.src = s.src;
+                            img.style.width = (s.w * SCALE) + 'px';
+                            img.style.height = (s.h * SCALE) + 'px';
+                            img.style.left = (-s.cx * SCALE) + 'px';
+                            img.style.transformOrigin = (s.cx * SCALE) + 'px 100%';
+                            face(dir);
+                            if (next === 'sleep') { until = now + rand(10000, 18000); }
+                            else if (next === 'sit') { until = now + rand(3500, 7000); turnAt = now + rand(1400, 2600); }
+                            else if (next === 'swipe') { until = now + 1000; }
+                            else if (next === 'walk') {
+                                target = rand(MIN_X, MAX_X);
+                                if (Math.abs(target - x) < 40) { target = x > (MIN_X + MAX_X) / 2 ? MIN_X + 10 : MAX_X - 10; }
+                                face(target > x ? 1 : -1);
+                            }
+                        }
+
+                        function pick(now) {
+                            var r = Math.random();
+                            if (state === 'walk' || state === 'swipe') { return set(r < .6 ? 'sit' : 'sleep', now); }
+                            if (state === 'sleep') { return set('sit', now); }
+                            if (r < .45) { set('walk', now); }
+                            else if (r < .75) { set('sleep', now); }
+                            else if (r < .9) { set('swipe', now); }
+                            else { set('sit', now); }
+                        }
+
+                        function place() { actor.style.transform = 'translateX(' + x.toFixed(1) + 'px)'; }
+
+                        place();
+                        set('sleep', performance.now());
+                        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+
+                        var last = performance.now();
+                        function frame(now) {
+                            var dt = Math.min(now - last, 100);
+                            last = now;
+                            if (state === 'walk') {
+                                var step = SPEED * dt / 1000;
+                                if (Math.abs(target - x) <= step) { x = target; place(); pick(now); }
+                                else { x += (target > x ? 1 : -1) * step; place(); }
+                            } else if (now >= until) {
+                                pick(now);
+                            } else if (state === 'sit' && now >= turnAt) {
+                                face(-dir);
+                                turnAt = now + rand(1800, 3200);
+                            }
+                            window.requestAnimationFrame(frame);
+                        }
+                        window.requestAnimationFrame(frame);
+                    })();
+                </script>
+                <script>
                     (function () {
                         var tabs = document.querySelectorAll('.main-tab');
                         var panels = {};
@@ -1549,7 +1710,7 @@
     <footer class="fixed-bottom" role="contentinfo">
         <div class="container mt-0"> © Copyright 2026 Nikolaos Tsagkas. Template from <a
                 href="https://github.com/alshedivat/al-folio/" target="_blank"
-                rel="external nofollow noopener">al-folio</a>. Last updated: 21 September 2026. </div>
+                rel="external nofollow noopener">al-folio</a>. Pixel cat by <a href="https://seethingswarm.itch.io/catset" target="_blank" rel="external nofollow noopener">seethingswarm</a>. Last updated: 21 September 2026. </div>
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"
         integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
