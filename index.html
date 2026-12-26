@@ -70,6 +70,13 @@
             text-align: justify;
         }
 
+        /* centre the portrait against the bio text beside it */
+        @media (min-width: 576px) {
+            .profile.float-right {
+                margin-top: 14px;
+            }
+        }
+
         footer.fixed-bottom {
             position: static;
             margin-top: 3rem;
@@ -227,11 +234,7 @@
                 <div class="clearfix">
                     <div class="bio-text">
 <p>
-  I am a Postdoctoral Researcher at the <a target="_blank" rel="noopener" href="https://www.uva.nl/en">University of Amsterdam</a>, working with <a target="_blank" rel="noopener" href="https://www.egavves.com/">Prof. Efstratios Gavves</a> on Robot Learning. I am currently completing my PhD at the <a target="_blank" rel="noopener" href="https://informatics.ed.ac.uk/">School of Informatics, University of Edinburgh</a>, where my thesis focuses on the robustness and generalization of robot policies built on foundation models. My PhD was funded by the <a target="_blank" rel="noopener" href="https://www.edinburgh-robotics.org/">Edinburgh Centre for Robotics</a>, and I was privileged to be advised by <a target="_blank" rel="noopener" href="https://christopherlu.github.io/">Assoc. Prof. Chris Xiaoxuan Lu</a> (UCL) and <a target="_blank" rel="noopener" href="https://homepages.inf.ed.ac.uk/omacaod/">Assoc. Prof. Oisin Mac Aodha</a> (University of Edinburgh). I also interned at the <a target="_blank" rel="noopener" href="https://research.samsung.com/aicenter_cambridge">Samsung AI Center Cambridge</a> in late 2025, working on compositional generalization in Vision-Language-Action models.
-</p>
-
-<p>
-  Before my PhD, I completed an MSc in Artificial Intelligence with distinction at the University of Edinburgh, where I worked on <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2209.03115">Generative Capsule Models</a> under the supervision of <a target="_blank" rel="noopener" href="https://homepages.inf.ed.ac.uk/ckiw/">Prof. Chris Williams</a>. I also hold a BSc and MSc in Electrical and Computer Engineering from the University of Patras, Greece.
+  I am a Postdoctoral Researcher at the <a target="_blank" rel="noopener" href="https://www.uva.nl/en">University of Amsterdam</a>, working with <a target="_blank" rel="noopener" href="https://www.egavves.com/">Prof. Efstratios Gavves</a> on Robot Learning. I am currently completing my PhD at the <a target="_blank" rel="noopener" href="https://informatics.ed.ac.uk/">School of Informatics, University of Edinburgh</a>, where my thesis focuses on the robustness and generalization of robot policies built on foundation models. My PhD was funded by the <a target="_blank" rel="noopener" href="https://www.edinburgh-robotics.org/">Edinburgh Centre for Robotics</a>, and I was privileged to be advised by <a target="_blank" rel="noopener" href="https://christopherlu.github.io/">Assoc. Prof. Chris Xiaoxuan Lu</a> (UCL) and <a target="_blank" rel="noopener" href="https://homepages.inf.ed.ac.uk/omacaod/">Assoc. Prof. Oisin Mac Aodha</a> (University of Edinburgh). I also interned at the <a target="_blank" rel="noopener" href="https://research.samsung.com/aicenter_cambridge">Samsung AI Center Cambridge</a> in late 2025, working on compositional generalization in Vision-Language-Action models. Before my PhD, I completed an MSc in Artificial Intelligence with distinction at the University of Edinburgh, where I worked on <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2209.03115">Generative Capsule Models</a> under the supervision of <a target="_blank" rel="noopener" href="https://homepages.inf.ed.ac.uk/ckiw/">Prof. Chris Williams</a>. I also hold a BSc and MSc in Electrical and Computer Engineering from the University of Patras.
 </p>
 
 </div>
@@ -248,16 +251,16 @@
                             class="fa-brands fa-x-twitter" aria-hidden="true"></i></a>
                 </nav>
                 <section class="highlights" aria-label="Highlights">
-                    <h2 class="highlights__title">Highlights</h2>
+                    <h2 class="highlights__title"><span aria-hidden="true">&#10024;</span> Highlights</h2>
                     <a class="highlight" href="https://dalr2027.github.io/" target="_blank"
                         rel="external nofollow noopener">
-                        <span class="highlight__label">Workshop &middot; Dec 2026</span>
-                        <span class="highlight__text">DALR workshop accepted at CVPR 2027</span>
+                        <span class="highlight__label"><span aria-hidden="true">&#128736;&#65039;</span> Workshop &middot; Dec 2026</span>
+                        <p class="highlight__text">DALR workshop accepted<br>at CVPR 2027</p>
                     </a>
                     <a class="highlight" href="https://lnkd.in/p/evZHwHi8" target="_blank"
                         rel="external nofollow noopener">
-                        <span class="highlight__label">Award &middot; Nov 2026</span>
-                        <span class="highlight__text">Outstanding Reviewer at CoRL 2026</span>
+                        <span class="highlight__label"><span aria-hidden="true">&#127942;</span> Award &middot; Nov 2026</span>
+                        <p class="highlight__text">Outstanding Reviewer at CoRL 2026</p>
                     </a>
                 </section>
                 <nav class="main-tabs" aria-label="Sections">
@@ -1069,6 +1072,9 @@
                         color: var(--global-text-color);
                         text-decoration: none;
                         border-left: 2px solid var(--global-theme-color);
+                        background: linear-gradient(135deg,
+                            color-mix(in srgb, var(--global-theme-color) 5%, transparent),
+                            color-mix(in srgb, var(--global-theme-color) 1%, transparent) 70%);
                         transition: color .15s ease, border-color .15s ease;
                     }
 
@@ -1087,6 +1093,7 @@
                     .highlight__text {
                         font-size: .85rem;
                         line-height: 1.35;
+                        margin: 0;
                     }
 
                     @media (max-width: 640px) {
