@@ -292,7 +292,7 @@
                     <!-- <br>PhD Candidate at the University of Edinburgh</p> -->
                 <div class="shelf-cat" id="shelf-cat" aria-hidden="true">
                     <div class="shelf-cat__actor" data-state="sleep">
-                        <img class="shelf-cat__sprite" alt="" src="assets/img/fox/red_still.png" width="64" height="53">
+                        <img class="shelf-cat__sprite" alt="" src="assets/img/cat/black_sleep.png" width="81" height="57">
                         <span class="shelf-cat__z">z</span><span class="shelf-cat__z">z</span><span class="shelf-cat__z">z</span>
                     </div>
                 </div>
@@ -1455,21 +1455,21 @@
                     }
                 </style>
                 <script>
-                    /* the fox: mostly wanders along the rule, with brief pauses to look around */
+                    /* the cat: mostly wanders along the rule, with brief pauses to look around */
                     (function () {
                         var root = document.getElementById('shelf-cat');
                         if (!root) { return; }
                         var actor = root.querySelector('.shelf-cat__actor');
                         var img = actor.querySelector('.shelf-cat__sprite');
-                        var SCALE = 0.7;
+                        var SCALE = 0.6;
                         var SPRITES = {
-                            sit:   { src: 'assets/img/fox/red_idle.gif',  w: 92, h: 75, cx: 46 },
-                            walk:  { src: 'assets/img/fox/red_walk.gif',  w: 92, h: 75, cx: 46 },
-                            run:   { src: 'assets/img/fox/red_run.gif',   w: 92, h: 75, cx: 46 },
-                            swipe: { src: 'assets/img/fox/red_swipe.gif', w: 92, h: 75, cx: 46 },
-                            sleep: { src: 'assets/img/fox/red_still.png', w: 92, h: 75, cx: 46 }
+                            sit:   { src: 'assets/img/cat/black_idle.gif',  w: 135, h: 95, cx: 47 },
+                            walk:  { src: 'assets/img/cat/black_walk.gif',  w: 115, h: 65, cx: 57 },
+                            run:   { src: 'assets/img/cat/black_run.gif',   w: 130, h: 95, cx: 66 },
+                            swipe: { src: 'assets/img/cat/black_swipe.gif', w: 135, h: 95, cx: 67 },
+                            sleep: { src: 'assets/img/cat/black_sleep.png', w: 135, h: 95, cx: 47 }
                         };
-                        var MIN_X = 44, MAX_X = 194, SPEED = 34, RUN_SPEED = 80;
+                        var MIN_X = 44, MAX_X = 194, SPEED = 28, RUN_SPEED = 72;
                         var x = MAX_X, dir = -1, state = '', until = 0, turnAt = 0, target = x;
 
                         /* the track runs from the right edge of the page back to the end of the role line */
@@ -1725,7 +1725,7 @@
     <footer class="fixed-bottom" role="contentinfo">
         <div class="container mt-0"> © Copyright 2026 Nikolaos Tsagkas. Template from <a
                 href="https://github.com/alshedivat/al-folio/" target="_blank"
-                rel="external nofollow noopener">al-folio</a>. Pixel fox by <a href="https://twitter.com/pixelthen" target="_blank" rel="external nofollow noopener">Elthen</a>. Last updated: 21 September 2026. </div>
+                rel="external nofollow noopener">al-folio</a>. Pixel cat by <a href="https://seethingswarm.itch.io/catset" target="_blank" rel="external nofollow noopener">seethingswarm</a>. Last updated: 21 September 2026. </div>
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"
         integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
