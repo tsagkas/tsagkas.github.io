@@ -58,78 +58,9 @@
             margin-bottom: 1.5rem;
         }
 
-        /* a small cat living on the header rule */
+        /* anchors the robot arm standing on the header rule */
         .post-header {
             position: relative;
-        }
-
-        .shelf-cat {
-            position: absolute;
-            right: 0;
-            bottom: 0;
-            width: 230px;
-            height: 70px;
-            pointer-events: none;
-        }
-
-        .shelf-cat__actor {
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            width: 0;
-            height: 0;
-        }
-
-        .shelf-cat__sprite {
-            position: absolute;
-            bottom: 0;
-            image-rendering: pixelated;
-            max-width: none;
-        }
-
-        /* asleep: the frozen pose rises and settles, with a few drifting z's */
-        .shelf-cat__actor[data-state="sleep"] .shelf-cat__sprite {
-            animation: cat-breathe 3.8s ease-in-out infinite;
-        }
-
-        @keyframes cat-breathe {
-            0%, 100% { transform: var(--flip, none) scaleY(1); }
-            50% { transform: var(--flip, none) scaleY(1.045); }
-        }
-
-        .shelf-cat__z {
-            position: absolute;
-            bottom: 38px;
-            left: 14px;
-            font: 700 10px/1 'Asap', sans-serif;
-            color: var(--global-text-color-light);
-            opacity: 0;
-        }
-
-        .shelf-cat__actor[data-state="sleep"] .shelf-cat__z {
-            animation: cat-z 4.8s ease-out infinite;
-        }
-
-        .shelf-cat__z:nth-of-type(2) { animation-delay: 1.6s !important; left: 20px; }
-        .shelf-cat__z:nth-of-type(3) { animation-delay: 3.2s !important; left: 26px; }
-
-        @keyframes cat-z {
-            0% { opacity: 0; transform: translate(0, 0); }
-            20% { opacity: .75; }
-            100% { opacity: 0; transform: translate(6px, -16px); }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .shelf-cat__actor .shelf-cat__sprite,
-            .shelf-cat__actor .shelf-cat__z {
-                animation: none !important;
-            }
-        }
-
-        @media (max-width: 767px) {
-            .shelf-cat {
-                display: none;
-            }
         }
 
         .post-header .desc {
@@ -281,6 +212,10 @@
 
         /* ===== end design refinements ===== */
     </style>
+<style>
+        .franka { position: absolute; right: 0; bottom: 0; width: 300px; height: 120px; image-rendering: pixelated; pointer-events: none; }
+        @media (max-width: 767px) { .franka { display: none; } }
+    </style>
 </head>
 
 <body class="fixed-top-nav ">
@@ -290,12 +225,7 @@
                 <h1 class="post-title"> <span class="hover-name">Nikolaos Tsagkas</span> </h1>
                 <p class="desc">Postdoctoral Researcher at the University of Amsterdam </p>
                     <!-- <br>PhD Candidate at the University of Edinburgh</p> -->
-                <div class="shelf-cat" id="shelf-cat" aria-hidden="true">
-                    <div class="shelf-cat__actor" data-state="sleep">
-                        <img class="shelf-cat__sprite" alt="" src="assets/img/cat/black_sleep.png" width="81" height="57">
-                        <span class="shelf-cat__z">z</span><span class="shelf-cat__z">z</span><span class="shelf-cat__z">z</span>
-                    </div>
-                </div>
+                <canvas class="franka" id="franka" width="100" height="40" aria-hidden="true"></canvas>
             </header>
             <article>
                 <div class="profile float-right">
@@ -1454,99 +1384,175 @@
                     }
                 </style>
                 <script>
-                    /* the cat: mostly wanders along the rule, with brief pauses to look around */
                     (function () {
-                        var root = document.getElementById('shelf-cat');
-                        if (!root) { return; }
-                        var actor = root.querySelector('.shelf-cat__actor');
-                        var img = actor.querySelector('.shelf-cat__sprite');
-                        var SCALE = 0.6;
-                        var SPRITES = {
-                            sit:   { src: 'assets/img/cat/black_idle.gif',  w: 135, h: 95, cx: 47 },
-                            walk:  { src: 'assets/img/cat/black_walk.gif',  w: 115, h: 65, cx: 57 },
-                            run:   { src: 'assets/img/cat/black_run.gif',   w: 130, h: 95, cx: 66 },
-                            swipe: { src: 'assets/img/cat/black_swipe.gif', w: 135, h: 95, cx: 67 },
-                            sleep: { src: 'assets/img/cat/black_sleep.png', w: 135, h: 95, cx: 47 }
-                        };
-                        var MIN_X = 44, MAX_X = 194, SPEED = 28, RUN_SPEED = 72;
-                        var x = MAX_X, dir = -1, state = '', until = 0, turnAt = 0, target = x;
+                        var cv = document.getElementById('franka');
+                        if (!cv) return;
+                        var g = cv.getContext('2d'), W = 100, H = 40, FLOOR = H - 1, INK = '#23262d';
+                        var BASE_X = 59, SH_Y = 30, L = 20, TOOL = 5, TRAVEL = 17, BELT_Y = 31, PICK_X = 37, SPEED = 36;
+                        var KINDS = [{ x: 73, c: ['#0076df', '#4aa3ee', '#00518f'] }, { x: 83, c: ['#7fc1f5', '#b6dcfa', '#4a8fc9'] },
+                                     { x: 93, c: ['#8b9098', '#b7bbc2', '#5d626b'] }];
+                        var ARM = ['#4aa3ee', '#0076df', '#00599f'], DARK = ['#767b84', '#53575f', '#383b42'];
+                        /* 5 x 5 bitmaps: circle, triangle, square */
+                        var BITS = [['.###.', '#####', '#####', '#####', '.###.'], ['..#..', '.###.', '.###.', '#####', '#####'],
+                                    ['#####', '#####', '#####', '#####', '#####']];
+                        var tcp = { x: 50, y: TRAVEL }, grip = 1, held = null, done = false, queue = [];
+                        var sorted = [], part = null, belt = 0;
 
-                        /* the track runs from the right edge of the page back to the end of the role line */
-                        function measure() {
-                            var desc = document.querySelector('.post-header .desc');
-                            if (!desc) { return; }
-                            var range = document.createRange();
-                            range.selectNodeContents(desc);
-                            var width = root.parentNode.getBoundingClientRect().right - range.getBoundingClientRect().right;
-                            root.style.width = Math.max(230, Math.round(width)) + 'px';
-                            MAX_X = root.clientWidth - 36;
-                            x = Math.min(Math.max(x, MIN_X), MAX_X);
-                            target = Math.min(Math.max(target, MIN_X), MAX_X);
+                        function rect(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
+                        function limb(ax, ay, bx, by, r, tones) {
+                            var x0 = Math.floor(Math.min(ax, bx) - r - 1), x1 = Math.ceil(Math.max(ax, bx) + r + 1);
+                            var y0 = Math.floor(Math.min(ay, by) - r - 1), y1 = Math.ceil(Math.max(ay, by) + r + 1);
+                            var dx = bx - ax, dy = by - ay, len = dx * dx + dy * dy || 1;
+                            for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+                                var t = Math.max(0, Math.min(1, ((x + .5 - ax) * dx + (y + .5 - ay) * dy) / len));
+                                var ex = x + .5 - ax - t * dx, ey = y + .5 - ay - t * dy, d = Math.sqrt(ex * ex + ey * ey);
+                                if (d > r + .9) continue;
+                                var lit = -(ex + ey * 1.4) / r;
+                                rect(x, y, 1, 1, d > r - .1 ? INK : lit > .55 ? tones[0] : lit < -.55 ? tones[2] : tones[1]);
+                            }
                         }
-
-                        function rand(a, b) { return a + Math.random() * (b - a); }
-
-                        function face(d) {
-                            dir = d;
-                            var flip = dir < 0 ? 'scaleX(-1)' : 'none';
-                            img.style.setProperty('--flip', flip);
-                            img.style.transform = flip === 'none' ? '' : flip;
+                        function joint(x, y, r) {
+                            limb(x, y, x, y, r, DARK);
+                            rect(x - 1, y - 1, 2, 2, done || held ? '#ffffff' : '#9ed1fb');
                         }
-
-                        function set(next, now) {
-                            var s = SPRITES[next];
-                            state = next;
-                            actor.setAttribute('data-state', next);
-                            img.src = s.src;
-                            img.style.width = (s.w * SCALE) + 'px';
-                            img.style.height = (s.h * SCALE) + 'px';
-                            img.style.left = (-s.cx * SCALE) + 'px';
-                            img.style.transformOrigin = (s.cx * SCALE) + 'px 100%';
-                            face(dir);
-                            if (next === 'sleep') { until = now + rand(10000, 18000); }
-                            else if (next === 'sit') { until = now + rand(800, 2000); turnAt = now + rand(500, 1000); }
-                            else if (next === 'swipe') { until = now + 1000; }
-                            else if (next === 'walk' || next === 'run') {
-                                target = rand(MIN_X, MAX_X);
-                                if (Math.abs(target - x) < 40) { target = x > (MIN_X + MAX_X) / 2 ? MIN_X + 10 : MAX_X - 10; }
-                                face(target > x ? 1 : -1);
+                        function piece(kind, x, y) {
+                            var c = KINDS[kind].c, l = Math.round(x) - 2, t = Math.round(y) - 2, b = BITS[kind];
+                            function on(i, j) { return b[j] && b[j][i] === '#'; }
+                            for (var j = 0; j < 5; j++) for (var i = 0; i < 5; i++) {
+                                if (!on(i, j)) continue;
+                                rect(l + i, t + j, 1, 1, !on(i + 1, j) || !on(i, j + 1) ? c[2] : !on(i - 1, j) || !on(i, j - 1) ? c[1] : c[0]);
                             }
                         }
 
-                        function pick(now) {
-                            var r = Math.random();
-                            if (state === 'walk' || state === 'run') { return set(r < .45 ? 'walk' : (r < .6 ? 'run' : (r < .9 ? 'sit' : 'swipe')), now); }
-                            if (state === 'swipe') { return set('walk', now); }
-                            set(r < .7 ? 'walk' : (r < .85 ? 'run' : 'swipe'), now);
-                        }
+                        function draw(now) {
+                            g.clearRect(0, 0, W, H);
+                            /* conveyor */
+                            rect(2, BELT_Y, 40, 5, INK);
+                            rect(3, BELT_Y + 1, 38, 3, '#b4b8bf');
+                            for (var x = 3; x < 41; x++) if ((x - Math.floor(belt)) % 4 === 0) rect(x, BELT_Y + 1, 1, 1, '#eceef1');
+                            for (var i = 0; i < 5; i++) rect(5 + i * 8, BELT_Y + 2, 2, 2, '#d6d9de');
+                            rect(6, BELT_Y + 5, 2, FLOOR - BELT_Y - 4, DARK[1]);
+                            rect(36, BELT_Y + 5, 2, FLOOR - BELT_Y - 4, DARK[1]);
+                            if (part && part !== held) piece(part.kind, part.x, part.y);
 
-                        function place() { actor.style.transform = 'translateX(' + x.toFixed(1) + 'px)'; }
+                            var wx = tcp.x, wy = tcp.y - TOOL, dx = wx - BASE_X, dy = wy - SH_Y;
+                            var d = Math.max(1, Math.min(Math.hypot(dx, dy), 2 * L - .01)), h = Math.sqrt(L * L - d * d / 4);
+                            var side = Math.max(-1, Math.min(1, dx / 12));
+                            var ex = BASE_X + dx / 2 + side * h * (dy / d), ey = Math.max(4, SH_Y + dy / 2 - side * h * (dx / d));
+                            limb(BASE_X - 3, FLOOR - 1, BASE_X + 3, FLOOR - 1, 2.4, DARK);
+                            limb(BASE_X, FLOOR - 3, BASE_X, SH_Y, 3.3, ARM);
+                            limb(BASE_X, SH_Y, ex, ey, 2.9, ARM);
+                            joint(BASE_X, SH_Y, 3);
+                            limb(ex, ey, wx, wy, 2.3, ARM);
+                            joint(ex, ey, 2.7);
+                            if (held) piece(held.kind, held.x, held.y);
+                            var cx = Math.round(wx), ty = Math.round(tcp.y), gap = 3 + Math.round(grip * 2);
+                            rect(cx - gap, ty - 3, 2 * gap + 1, 1, INK);
+                            rect(cx - gap, ty - 2, 1, 4, INK);
+                            rect(cx + gap, ty - 2, 1, 4, INK);
+                            joint(wx, wy, 2.1);
 
-                        measure();
-                        x = MAX_X;
-                        window.addEventListener('resize', measure);
-                        if (document.fonts && document.fonts.ready) { document.fonts.ready.then(measure); }
-                        place();
-                        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { set('sleep', performance.now()); return; }
-                        set('walk', performance.now());
-
-                        var last = performance.now();
-                        function frame(now) {
-                            var dt = Math.min(now - last, 100);
-                            last = now;
-                            if (state === 'walk' || state === 'run') {
-                                var step = (state === 'run' ? RUN_SPEED : SPEED) * dt / 1000;
-                                if (Math.abs(target - x) <= step) { x = target; place(); pick(now); }
-                                else { x += (target > x ? 1 : -1) * step; place(); }
-                            } else if (now >= until) {
-                                pick(now);
-                            } else if (state === 'sit' && now >= turnAt) {
-                                face(-dir);
-                                turnAt = now + rand(700, 1200);
+                            /* bins: contents first, then a tinted front */
+                            KINDS.forEach(function (kd, i) {
+                                sorted.filter(function (s) { return s.kind === i; }).forEach(function (s) { piece(i, s.x, s.y); });
+                                g.globalAlpha = .22; rect(kd.x - 3, 29, 7, FLOOR - 29, kd.c[0]); g.globalAlpha = 1;
+                                rect(kd.x - 4, 29, 1, FLOOR - 28, kd.c[2]);
+                                rect(kd.x + 4, 29, 1, FLOOR - 28, kd.c[2]);
+                                rect(kd.x - 4, FLOOR, 9, 1, kd.c[2]);
+                            });
+                            if (done) {
+                                var on = Math.floor(now / 180);
+                                [[68, 21], [78, 16], [89, 23], [97, 15]].forEach(function (p, n) {
+                                    if ((on + n) % 3 === 0) return;
+                                    var c = KINDS[n % 3].c[0];
+                                    rect(p[0], p[1] - 1, 1, 3, c); rect(p[0] - 1, p[1], 3, 1, c);
+                                });
                             }
-                            window.requestAnimationFrame(frame);
                         }
-                        window.requestAnimationFrame(frame);
+                        function shuffled(a) { return a.slice().sort(function () { return Math.random() - .5; }); }
+                        function move(x, y) {
+                            var from, dur;
+                            return function (dt, st) {
+                                if (!from) { from = { x: tcp.x, y: tcp.y }; dur = Math.max(.22, Math.hypot(x - from.x, y - from.y) / SPEED); }
+                                var t = Math.min(1, st / dur), e = t * t * (3 - 2 * t);
+                                tcp.x = from.x + (x - from.x) * e; tcp.y = from.y + (y - from.y) * e;
+                                if (held) { held.x = tcp.x; held.y = tcp.y; }
+                                return t === 1;
+                            };
+                        }
+                        function fingers(to, then) {
+                            var from;
+                            return function (dt, st) {
+                                if (from === undefined) from = grip;
+                                var t = Math.min(1, st / .2);
+                                grip = from + (to - from) * t;
+                                if (t === 1 && then) then();
+                                return t === 1;
+                            };
+                        }
+                        function wait(s, then) {
+                            return function (dt, st) { if (st < s) return false; if (then) then(); return true; };
+                        }
+                        /* built when it starts, so it reads the part's position at that moment */
+                        function transfer(b, x, y) {
+                            queue.push(function () {
+                                queue.splice(1, 0,
+                                    move(b.x, TRAVEL), move(b.x, b.y), fingers(0, function () { held = b; }),
+                                    move(b.x, TRAVEL), move(x, TRAVEL), move(x, y), fingers(1, function () { held = null; }),
+                                    move(x, TRAVEL));
+                                return true;
+                            });
+                        }
+                        function run() {
+                            var last = null, st = 0;
+                            function tick(now) {
+                                var dt = last === null ? 0 : Math.min(.05, (now - last) / 1000);
+                                last = now;
+                                if (!queue.length) plan();
+                                st += dt;
+                                if (queue[0](dt, st)) { queue.shift(); st = 0; }
+                                draw(now);
+                                requestAnimationFrame(tick);
+                            }
+                            requestAnimationFrame(tick);
+                        }
+                        /* the next part rides in on the belt */
+                        function feed(kind) {
+                            return function (dt) {
+                                if (!part) part = { kind: kind, x: 3, y: BELT_Y - 3 };
+                                part.x = Math.min(PICK_X, part.x + 24 * dt); belt += 24 * dt;
+                                return part.x === PICK_X;
+                            };
+                        }
+                        function sortOne(kind, level) {
+                            queue.push(feed(kind), function () {
+                                var p = part;
+                                queue.splice(1, 0,
+                                    move(p.x, TRAVEL), move(p.x, p.y), fingers(0, function () { held = p; }),
+                                    move(p.x, TRAVEL), move(KINDS[kind].x, TRAVEL), move(KINDS[kind].x, 26),
+                                    fingers(1, function () { held = null; }),
+                                    function (dt) {
+                                        var rest = FLOOR - 3 - level * 5;
+                                        p.y = Math.min(rest, p.y + 38 * dt);
+                                        if (p.y < rest) return false;
+                                        sorted.push(p); part = null; return true;
+                                    },
+                                    move(KINDS[kind].x, TRAVEL));
+                                return true;
+                            });
+                        }
+                        function plan() {
+                            var count = [0, 0, 0];
+                            done = false; sorted = [];
+                            shuffled([0, 0, 1, 1, 2, 2]).forEach(function (kind) { sortOne(kind, count[kind]++); });
+                            queue.push(wait(0, function () { done = true; }), wait(2.8, function () { done = false; }));
+                        }
+                        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                            sorted = [0, 1, 2].map(function (i) { return { kind: i, x: KINDS[i].x, y: FLOOR - 3 }; });
+                            draw(0);
+                            return;
+                        }
+                        run();
                     })();
                 </script>
                 <script>
@@ -1724,7 +1730,7 @@
     <footer class="fixed-bottom" role="contentinfo">
         <div class="container mt-0"> © Copyright 2026 Nikolaos Tsagkas. Template from <a
                 href="https://github.com/alshedivat/al-folio/" target="_blank"
-                rel="external nofollow noopener">al-folio</a>. Pixel cat by <a href="https://seethingswarm.itch.io/catset" target="_blank" rel="external nofollow noopener">seethingswarm</a>. Last updated: 21 September 2026. </div>
+                rel="external nofollow noopener">al-folio</a>. Last updated: 21 September 2026. </div>
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"
         integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
