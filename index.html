@@ -1751,6 +1751,25 @@
     <script defer src="assets/js/jupyter_new_tab.js%3Fd9f17b6adc2311cbabd747f4538bb15f"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-K8JK18X15P"></script>
     <script>function gtag() { window.dataLayer.push(arguments) } window.dataLayer = window.dataLayer || [], gtag("js", new Date), gtag("config", "G-K8JK18X15P");</script>
+    <style>
+        /* phones: the portrait becomes a small avatar beside the name */
+        @media (max-width: 575.98px) {
+            .post { position: relative; }
+            .post .post-header { min-height: 84px; padding-right: 96px; display: flex; flex-direction: column; justify-content: center; margin-bottom: 1rem; }
+            .post .post-header .post-title { font-size: 1.75rem; margin-bottom: .35rem; }
+            .post .post-header .desc { font-size: .92rem; line-height: 1.35; }
+            .post .profile.float-right { position: absolute; top: 0; right: 0; width: 80px; margin: 0; padding: 0; float: none !important; }
+            .post .profile figure { margin: 0; }
+            .post .profile img.profile-image { width: 80px; height: 80px; object-fit: cover; object-position: 50% 12%; border-radius: 50% !important; }
+            .post .bio-text p { text-align: left; font-size: .95rem; line-height: 1.55; }
+            .post .profile-links { display: flex; flex-wrap: nowrap; gap: .4rem; }
+            .post .profile-links a { flex: 1 1 auto; justify-content: center; text-align: center; white-space: nowrap; margin: 0; padding-left: .4rem; padding-right: .4rem; }
+            .post .publications ol.bibliography .row { display: flex; flex-wrap: nowrap; align-items: flex-start; margin: 0; }
+            .post .publications ol.bibliography .row > .preview { flex: 0 0 92px; max-width: 92px; padding: 0; margin: 0; }
+            .post .publications ol.bibliography .row > .preview + div { flex: 1 1 0; min-width: 0; max-width: none; padding: 0 0 0 .8rem; font-size: .84rem; line-height: 1.4; }
+            .post .publications ol.bibliography .row > .preview + div .title { font-size: .92rem; line-height: 1.35; margin-bottom: .2rem; }
+        }
+    </style>
 </body>
 
 </html>
