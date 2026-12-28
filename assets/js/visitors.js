@@ -107,14 +107,16 @@
         if (projects) {
             projects.parentNode.hidden = !w.pages;
             projects.textContent = '';
-            Object.keys(w.pages || {}).filter(function (k) { return PROJECTS[k]; })
-                .sort(function (a, b) { return w.pages[b] - w.pages[a]; })
-                .forEach(function (k) {
-                    var row = html('li'), link = html('a', '', PROJECTS[k]);
-                    link.href = k + '/';
-                    row.append(link, html('span', 'count', num(w.pages[k]) + (w.pages[k] === 1 ? ' view' : ' views')));
-                    projects.appendChild(row);
-                });
+            var order = Object.keys(w.pages || {}).filter(function (k) { return PROJECTS[k]; })
+                .sort(function (a, b) { return w.pages[b] - w.pages[a]; });
+            order.forEach(function (k) {
+                var row = html('li'), link = html('a', 'name', PROJECTS[k]), track = html('span'), bar = html('span', 'bar');
+                link.href = k + '/';
+                bar.style.width = 100 * w.pages[k] / (w.pages[order[0]] || 1) + '%';
+                track.appendChild(bar);
+                row.append(html('span', 'count', num(w.pages[k])), link, track);
+                projects.appendChild(row);
+            });
         }
 
         var bars = $('.visitors__bars'), top = Math.max.apply(null, w.series.map(function (p) { return p[1]; }).concat(1));
