@@ -7,6 +7,7 @@ import re
 
 OUT = pathlib.Path("assets/data/visitors.json")
 FIRST_DAY = datetime.date(2020, 1, 1)
+PROJECTS = ["afa", "affgrasp", "click2grasp", "pvrobo", "te", "vl-fields", "w2vla"]  # folders in this repo
 
 
 def month_back(day, months):
@@ -45,10 +46,16 @@ def build(report, today):
         first = start
         if name == "all":  # begin the timeline at the first month with visits
             first = datetime.datetime.strptime(min(found), "%Y%m").date() if found else today.replace(day=1)
+        pages = dict.fromkeys(PROJECTS, 0)
+        for path, values in report(start, "pagePath", ["screenPageViews"]):
+            folder = path.strip("/").split("/")[0]
+            if folder in pages:
+                pages[folder] += values[0]
         windows[name] = {
             "visitors": visitors,
             "views": views,
             "countries": countries,
+            "pages": pages,
             "series": timeline(found, first, today, monthly),
         }
     return windows

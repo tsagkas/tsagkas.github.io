@@ -5,6 +5,7 @@
     var SVG = 'http://www.w3.org/2000/svg';
     var HOME = [61, 8]; /* Amsterdam on the dot grid: the map fills in outwards from here */
     var data, range = '30d';
+    var PROJECTS = { afa: 'AFA', affgrasp: 'Aff-Grasp', click2grasp: 'Click to Grasp', pvrobo: 'PVRobo', te: 'Temporal Trap', 'vl-fields': 'VL-Fields', w2vla: 'w\u00b2VLA' };
     function $(sel) { return root.querySelector(sel); }
     var pixel = root.classList.contains('visitors--pixel');
     var svg = $('.visitors__map'), tip = $('.visitors__tip');
@@ -101,6 +102,20 @@
             row.append(html('span', '', flag(c[0])), html('span', 'name', window.WORLD_DOTS.names[c[0]] || c[0]), track, html('span', 'count', num(c[1])));
             list.appendChild(row);
         });
+
+        var projects = $('.visitors__pages');
+        if (projects) {
+            projects.parentNode.hidden = !w.pages;
+            projects.textContent = '';
+            Object.keys(w.pages || {}).filter(function (k) { return PROJECTS[k]; })
+                .sort(function (a, b) { return w.pages[b] - w.pages[a]; })
+                .forEach(function (k) {
+                    var row = html('li'), link = html('a', '', PROJECTS[k]);
+                    link.href = k + '/';
+                    row.append(link, html('span', 'count', num(w.pages[k]) + (w.pages[k] === 1 ? ' view' : ' views')));
+                    projects.appendChild(row);
+                });
+        }
 
         var bars = $('.visitors__bars'), top = Math.max.apply(null, w.series.map(function (p) { return p[1]; }).concat(1));
         bars.textContent = '';
