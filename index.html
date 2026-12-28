@@ -216,6 +216,8 @@
         .franka { position: absolute; right: 0; bottom: 0; width: 300px; height: 120px; image-rendering: pixelated; pointer-events: none; }
         @media (max-width: 767px) { .franka { display: none; } }
     </style>
+    <link rel="stylesheet" href="assets/css/visitors.css">
+    <link rel="stylesheet" href="assets/css/visitors-page.css">
 </head>
 
 <body class="fixed-top-nav ">
@@ -278,6 +280,7 @@
                     <button class="main-tab" type="button" aria-selected="false" data-panel="workshops">Workshops</button>
                     <button class="main-tab" type="button" aria-selected="false" data-panel="news">News</button>
                     <button class="main-tab" type="button" aria-selected="false" data-panel="cv">CV</button>
+                    <button class="main-tab" type="button" aria-selected="false" data-panel="visitors">Visitors</button>
                 </nav>
                 <div class="tab-panel" id="panel-publications">
                     <div class="publications">
@@ -884,6 +887,18 @@
                         </div>
                     </div>
                     <button class="news-more" type="button" aria-expanded="false">Show older news</button>
+                </div>
+                <div class="tab-panel" id="panel-visitors" hidden>
+                    <div class="visitors visitors--page">
+                        <div class="visitors__head"><p class="visitors__sentence"><span data-word="period"></span>, <b data-stat="visitors"></b> <span data-word="visitors"></span> from <b data-stat="countries"></b> <span data-word="countries"></span> opened this page <b data-stat="views"></b> <span data-word="views"></span>.</p><div class="visitors__ranges" role="group" aria-label="Time window"><button type="button" data-range="7d" aria-pressed="false">7 days</button><button type="button" data-range="30d" aria-pressed="false">30 days</button><button type="button" data-range="12m" aria-pressed="false">12 months</button><button type="button" data-range="all" aria-pressed="false">All time</button></div></div>
+                        <svg class="visitors__map" role="img" aria-label="World map of where visitors come from"></svg>
+                        <div class="visitors__lower">
+                            <div><h3 class="visitors__title">Top countries</h3><ol class="visitors__top"></ol></div>
+                            <div><h3 class="visitors__title">Visitors over time</h3><div class="visitors__bars"></div><div class="visitors__axis"></div></div>
+                        </div>
+                        <p class="visitors__note"></p>
+                        <div class="visitors__tip" hidden></div>
+                    </div>
                 </div>
                 <div class="tab-panel" id="panel-cv" hidden>
                     <div class="cv-entries">
@@ -1770,6 +1785,7 @@
             .post .publications ol.bibliography .row > .preview + div .title { font-size: .92rem; line-height: 1.35; margin-bottom: .2rem; }
         }
     </style>
+    <script src="assets/js/visitors.js"></script>
 </body>
 
 </html>
